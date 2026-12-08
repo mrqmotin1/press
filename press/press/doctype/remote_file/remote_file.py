@@ -20,6 +20,17 @@ if TYPE_CHECKING:
 	from press.press.doctype.backup_bucket.backup_bucket import BackupBucket
 
 
+# Folders in the backup bucket that Press doesn't write and so has no Remote File for: database change logs,
+# Press's own backups, online store backups, migration dumps. Lifecycle rules, their own jobs or staff remove them;
+# the nightly clean-up of untracked files must never delete them.
+KEEP_PREFIXES = ("binlogs/", "press-control-plane/", "storefront/", "migrations/")
+
+
+def get_untracked_files(available_files, tracked_files) -> list[str]:
+	"""Files in the bucket that Press made but no longer tracks, so safe to delete."""
+	return [f for f in set(available_files) - set(tracked_files) if not f.startswith(KEEP_PREFIXES)]
+
+
 def get_team_prefix(team: str) -> str:
 	"""Every uploaded file is keyed under a prefix derived from the team."""
 	from hashlib import sha1
@@ -144,8 +155,7 @@ def poll_file_statuses_from_bucket(bucket):
 
 	# Delete s3 files that are not tracked with Remote Files
 	remote_file_paths = set(file["file_path"] for file in remote_files)
-	file_only_on_s3 = available_files - remote_file_paths
-	delete_s3_files({bucket["name"]: list(file_only_on_s3)})
+	delete_s3_files({bucket["name"]: get_untracked_files(available_files, remote_file_paths)})
 	frappe.db.commit()
 
 

@@ -9,7 +9,12 @@ from unittest.mock import Mock, patch
 import frappe
 from frappe.tests.utils import FrappeTestCase
 
-from press.press.doctype.remote_file.remote_file import RemoteFile, get_remote_key, get_team_prefix
+from press.press.doctype.remote_file.remote_file import (
+	RemoteFile,
+	get_remote_key,
+	get_team_prefix,
+	get_untracked_files,
+)
 
 if TYPE_CHECKING:
 	from datetime import datetime
@@ -237,3 +242,16 @@ class TestRemoteFile(FrappeTestCase):
 			backup.remote_config_file,
 		):
 			self.assertEqual(frappe.db.get_value("Remote File", remote_file, "team"), team.name)
+
+
+class TestUntrackedFiles(FrappeTestCase):
+	def test_only_untracked_press_files_are_deleted(self):
+		kept = [
+			"binlogs/f1/mysql-bin.000001",
+			"press-control-plane/20261208T0015Z/site_config.json",
+			"storefront/f2/20261208T023247-nightly.dump",
+			"migrations/bw/20261203_132430/bw-database.sql.gz",
+		]
+		tracked = ["shop.example.com/a-database.sql.gz"]
+		orphan = "shop.example.com/b-database.sql.gz"
+		self.assertEqual(get_untracked_files({*kept, *tracked, orphan}, tracked), [orphan])
