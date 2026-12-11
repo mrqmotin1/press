@@ -251,6 +251,7 @@ class TestUntrackedFiles(FrappeTestCase):
 			"press-control-plane/20261208T0015Z/site_config.json",
 			"storefront/f2/20261208T023247-nightly.dump",
 			"migrations/bw/20261203_132430/bw-database.sql.gz",
+			"apps1/databases/pg-status/pg-dump-20261212.dmp",
 		]
 		tracked = ["shop.example.com/a-database.sql.gz"]
 		orphan = "shop.example.com/b-database.sql.gz"

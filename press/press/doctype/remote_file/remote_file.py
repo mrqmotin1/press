@@ -21,9 +21,10 @@ if TYPE_CHECKING:
 
 
 # Folders in the backup bucket that Press doesn't write and so has no Remote File for: database change logs,
-# Press's own backups, online store backups, migration dumps. Lifecycle rules, their own jobs or staff remove them;
+# Press's own backups, online store backups, migration dumps, apps1 (Coolify) app backups. Lifecycle rules, their own
+# jobs or staff remove them;
 # the nightly clean-up of untracked files must never delete them.
-KEEP_PREFIXES = ("binlogs/", "press-control-plane/", "storefront/", "migrations/")
+KEEP_PREFIXES = ("binlogs/", "press-control-plane/", "storefront/", "migrations/", "apps1/")
 
 
 def get_untracked_files(available_files, tracked_files) -> list[str]:
