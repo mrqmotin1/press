@@ -1470,7 +1470,7 @@ class GenerateReportReports(BackgroundJobGroupByChart):
 def get_usage(site: str, type: str, timezone: str, start: datetime, end: datetime, timegrain: int):
 	log_server = frappe.db.get_single_value("Press Settings", "log_server")
 	if not log_server:
-		return {"datasets": [], "labels": []}
+		return []  # MondayPOS: callers iterate rows; the chart dict crashed site Analytics (and hid Uptime) without a Log Server
 
 	url = f"https://{log_server}/elasticsearch/filebeat-*/_search"
 	password = get_decrypted_password("Log Server", log_server, "kibana_password")
@@ -1513,7 +1513,7 @@ def get_usage(site: str, type: str, timezone: str, start: datetime, end: datetim
 	buckets: list[UsagePoint] = []
 
 	if not response.get("aggregations"):
-		return {"datasets": [], "labels": []}
+		return []
 
 	for bucket in response["aggregations"]["date_histogram"]["buckets"]:
 		buckets.append(
