@@ -165,11 +165,13 @@ class ReleaseGroup(Document, TagHelpers):
 		ReleaseGroup = frappe.qb.DocType("Release Group")
 		server = filters.get("server")
 
+		query = query.where(ReleaseGroup.team == frappe.local.team().name).where(ReleaseGroup.enabled == 1)
+		# MondayPOS: our ops team owns the public groups, so a server's bench list (Servers page) would hide the sites
+		# on them (wec, spice). With a server filter, show the team's public groups too; the Benches page is unchanged.
+		if not server:
+			query = query.where(ReleaseGroup.public == 0)
 		query = (
-			query.where(ReleaseGroup.team == frappe.local.team().name)
-			.where(ReleaseGroup.enabled == 1)
-			.where(ReleaseGroup.public == 0)
-			.select(
+			query.select(
 				site_count_query(server).as_("site_count"),
 				active_bench_count_query(server).as_("active_benches"),
 			)
