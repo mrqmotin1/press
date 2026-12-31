@@ -157,7 +157,18 @@ class BaseServer(Document, TagHelpers):
 		query = query.where(Server.is_for_recovery != 1).where(Server.team == frappe.local.team().name)
 		results = query.run(as_dict=True)
 
+		# MondayPOS: total sites beside each server's name on the Servers page
+		Site = frappe.qb.DocType("Site")
+		site_counts = dict(
+			frappe.qb.from_(Site)
+			.select(Site.server, Count("*"))
+			.where(Site.status != "Archived")
+			.groupby(Site.server)
+			.run()
+		)
+
 		for result in results:
+			result.site_count = site_counts.get(result.get("name"), 0)
 			db_plan_name = frappe.db.get_value("Database Server", result.database_server, "plan")
 			result.db_plan = (
 				frappe.db.get_value(

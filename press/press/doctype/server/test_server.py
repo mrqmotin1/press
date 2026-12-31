@@ -1133,6 +1133,14 @@ class TestServerListSearch(FrappeTestCase):
 
 		self.assertEqual(self.search(hostname), [self.server.name])
 
+	def test_the_list_carries_the_number_of_sites(self):
+		frappe.set_user(self.team.user)
+		before_request()
+
+		rows = get_list("Server", fields=["name"])
+
+		self.assertEqual({row.name: row.site_count for row in rows}[self.server.name], 0)
+
 
 @patch("press.press.doctype.bench.bench.frappe.db.commit", new=MagicMock)
 @patch.object(BaseServer, "after_insert", new=Mock())

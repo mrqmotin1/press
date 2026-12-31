@@ -28,9 +28,9 @@ const benches = createListResource({
 	pageLength: 5,
 	auto: true,
 	fields: ['name', 'title', 'version', 'active_benches', 'site_count'],
-	filters: { server: props.data.name },
+	// MondayPOS: benches with sites first, empty ones last (sorted on the server)
+	filters: { server: props.data.name, _empty_last: true },
 	cache: ['benchesRes', props.data.name],
-	orderBy: 'creation desc',
 })
 
 const serverActions = (server) => [
@@ -88,6 +88,11 @@ const serverActions = (server) => [
 					:class="data.status === 'Active' ? 'bg-surface-green-3' : 'bg-surface-red-5'"
 				/>
 				<span>{{ data.status }}</span>
+				<span
+					class="text-xs bg-surface-gray-2 text-ink-gray-6 rounded px-1.5 py-0.5 font-medium ml-1"
+				>
+					{{ data.site_count || 0 }} {{ data.site_count === 1 ? 'site' : 'sites' }}
+				</span>
 				<div class="w-full">
 					<Tooltip :hoverDelay="0" placement="bottom">
 						<span class="text-ink-gray-6 text-sm">

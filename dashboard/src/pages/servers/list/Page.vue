@@ -38,18 +38,20 @@ const servers = createListResource({
 	orderBy: `creation ${sortBy.value}`,
 })
 
-const regionOptions = [
-	{ label: 'Bahrain', value: 'Bahrain' },
-	{ label: 'Cape Town', value: 'Cape Town' },
-	{ label: 'Frankfurt', value: 'Frankfurt' },
-	{ label: 'KSA', value: 'KSA' },
-	{ label: 'London', value: 'London' },
-	{ label: 'Mumbai', value: 'Mumbai' },
-	{ label: 'Singapore', value: 'Singapore' },
-	{ label: 'UAE', value: 'UAE' },
-	{ label: 'Virginia', value: 'Virginia' },
-	{ label: 'Zurich', value: 'Zurich' },
-]
+// MondayPOS: the regions our servers are in, not Frappe Cloud's list
+const regions = createListResource({
+	doctype: 'Server',
+	auto: true,
+	pageLength: 100,
+	cache: 'server regions',
+	fields: ['name', 'cluster.title as cluster_title'],
+})
+
+const regionOptions = computed(() =>
+	[...new Set((regions.data || []).map((s) => s.cluster_title).filter(Boolean))]
+		.sort()
+		.map((title) => ({ label: title, value: title })),
+)
 
 const statusOptions = [
 	{ label: 'Active', value: 'Active' },

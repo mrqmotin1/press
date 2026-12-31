@@ -19,6 +19,7 @@ from frappe.query_builder.functions import Count
 from frappe.utils import cstr, flt, get_url, sbool
 from frappe.utils.caching import redis_cache
 from frappe.utils.data import add_to_date
+from pypika.terms import LiteralValue
 
 from press.access.actions import ReleaseGroupActions
 from press.access.decorators import action_guard
@@ -182,6 +183,16 @@ class ReleaseGroup(Document, TagHelpers):
 				query.inner_join(ReleaseGroupServer)
 				.on(ReleaseGroupServer.parent == ReleaseGroup.name)
 				.where(ReleaseGroupServer.server == server)
+			)
+
+		# MondayPOS: the Servers page shows the first 5 benches of a server: those with sites first (oldest bench
+		# first), the empty ones last. Not a real field, so validate_filters leaves it out of the base query.
+		if server and filters.get("_empty_last"):
+			query._orderbys = []
+			query = (
+				query.orderby(LiteralValue("`site_count` = 0"))
+				.orderby(ReleaseGroup.creation)
+				.orderby(ReleaseGroup.name)
 			)
 
 		return query
